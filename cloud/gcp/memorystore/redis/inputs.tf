@@ -1,11 +1,10 @@
-#
-# Datadog global variables
-#
-variable "environment" {
-  description = "Architecture environment"
-  type        = string
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:cloud", "provider:gcp", "resource:memorystore", "engine:redis"]
 }
 
+# Global DataDog
 variable "filter_tags" {
   description = "Tags used for filtering"
   default     = "*"
@@ -18,11 +17,6 @@ variable "message" {
 variable "evaluation_delay" {
   description = "Delay in seconds for the metric evaluation"
   default     = 900
-}
-
-variable "new_host_delay" {
-  description = "Delay in seconds for the new host evaluation"
-  default     = 300
 }
 
 variable "new_group_delay" {

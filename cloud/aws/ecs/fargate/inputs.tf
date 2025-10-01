@@ -1,10 +1,10 @@
-# Generics
-
-variable "environment" {
-  description = "Architecture environment"
-  type        = string
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:cloud", "provider:aws", "resource:ecs_fargate", "category:service"]
 }
 
+# Generics
 variable "message" {
   type        = string
   description = "Message sent when a monitor is triggered"
@@ -14,12 +14,6 @@ variable "evaluation_delay" {
   description = "Delay in seconds for the metric evaluation"
   type        = number
   default     = 15
-}
-
-variable "new_host_delay" {
-  description = "Delay in seconds before monitor new resource"
-  type        = number
-  default     = 300
 }
 
 variable "new_group_delay" {

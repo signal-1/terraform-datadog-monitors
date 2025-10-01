@@ -14,7 +14,6 @@ EOQ
   }
 
   no_data_timeframe   = var.postgresql_availability_no_data_timeframe
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = var.notify_no_data
   renotify_interval   = 0
@@ -22,8 +21,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:postgres", "resource:postgresql", "team:claranet", "created-by:terraform"], var.postgresql_availability_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.postgresql_availability_extra_tags)
 }
 
 resource "datadog_monitor" "postgresql_connection_too_high" {
@@ -44,15 +44,15 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = true
   timeout_h           = var.timeout_h
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:postgres", "resource:postgresql", "team:claranet", "created-by:terraform"], var.postgresql_connection_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.postgresql_connection_extra_tags)
 }
 
 resource "datadog_monitor" "postgresql_too_many_locks" {
@@ -73,15 +73,15 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = true
   timeout_h           = var.timeout_h
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:postgres", "resource:postgresql", "team:claranet", "created-by:terraform"], var.postgresql_lock_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.postgresql_lock_extra_tags)
 }
 
 resource "datadog_monitor" "postgresql_disk_queue_depth" {
@@ -102,14 +102,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = true
   timeout_h           = 0
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:postgres", "resource:postgresql", "team:claranet", "created-by:terraform"], var.postgresql_disk_queue_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.postgresql_disk_queue_extra_tags)
 }
 
 resource "datadog_monitor" "postgresql_replication_delay" {
@@ -130,12 +130,12 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = true
   timeout_h           = 0
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:postgres", "resource:postgresql", "team:claranet", "created-by:terraform"], var.postgresql_replication_delay_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.postgresql_replication_delay_extra_tags)
 }

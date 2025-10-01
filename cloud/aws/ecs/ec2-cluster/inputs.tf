@@ -1,11 +1,12 @@
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:cloud", "provider:aws", "resource:ecs", "category:agent"]
+}
+
 #
 # Datadog global variables
 #
-variable "environment" {
-  description = "Architecture environment"
-  type        = string
-}
-
 variable "message" {
   description = "Message sent when a monitor is triggered"
 }
@@ -15,10 +16,6 @@ variable "evaluation_delay" {
   default     = 900
 }
 
-variable "new_host_delay" {
-  description = "Delay in seconds before monitor new resource"
-  default     = 300
-}
 
 variable "new_group_delay" {
   description = "Delay in seconds before monitor new resource"

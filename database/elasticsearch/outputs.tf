@@ -3,6 +3,11 @@ output "cluster_initializing_shards_id" {
   value       = datadog_monitor.cluster_initializing_shards.*.id
 }
 
+output "cluster_maximum_shards_id" {
+  description = "id for monitor cluster_maximum_shards"
+  value       = datadog_monitor.cluster_maximum_shards.*.id
+}
+
 output "cluster_relocating_shards_id" {
   description = "id for monitor cluster_relocating_shards"
   value       = datadog_monitor.cluster_relocating_shards.*.id
@@ -101,6 +106,16 @@ output "search_query_change_id" {
 output "search_query_latency_id" {
   description = "id for monitor search_query_latency"
   value       = datadog_monitor.search_query_latency.*.id
+}
+
+output "slm_snapshot_deletion_failures_id" {
+  description = "id for monitor slm_snapshot_deletion_failures"
+  value       = datadog_monitor.slm_snapshot_deletion_failures.*.id
+}
+
+output "slm_snapshots_failed_id" {
+  description = "id for monitor slm_snapshots_failed"
+  value       = datadog_monitor.slm_snapshots_failed.*.id
 }
 
 output "task_time_in_queue_change_id" {

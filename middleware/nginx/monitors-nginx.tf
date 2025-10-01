@@ -5,7 +5,7 @@ resource "datadog_monitor" "datadog_nginx_process" {
   type    = "service check"
 
   query = <<EOQ
-    "nginx.can_connect"${module.filter-tags.service_check}.by("server","port").last(6).count_by_status()
+    "nginx.can_connect"${module.filter-tags.service_check}.by("host","server","port").last(6).count_by_status()
 EOQ
 
   monitor_thresholds {
@@ -14,7 +14,6 @@ EOQ
   }
 
   no_data_timeframe   = var.nginx_connect_no_data_timeframe
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = var.notify_no_data
   renotify_interval   = 0
@@ -22,8 +21,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:middleware", "provider:nginx", "resource:nginx", "team:claranet", "created-by:terraform"], var.nginx_connect_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.nginx_connect_extra_tags)
 }
 
 resource "datadog_monitor" "datadog_nginx_dropped_connections" {
@@ -43,14 +43,13 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   notify_audit        = false
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:middleware", "provider:nginx", "resource:nginx", "team:claranet", "created-by:terraform"], var.nginx_dropped_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.nginx_dropped_extra_tags)
 }
-

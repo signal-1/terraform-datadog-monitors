@@ -13,7 +13,6 @@ EOQ
   }
 
   evaluation_delay  = var.evaluation_delay
-  new_host_delay    = var.new_host_delay
   new_group_delay   = var.new_group_delay
   no_data_timeframe = var.velero_scheduled_backup_missing_monitor_no_data_timeframe
 
@@ -23,8 +22,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:caas", "provider:openmetrics", "resource:velero", "team:claranet", "created-by:terraform"], var.velero_scheduled_backup_missing_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.velero_scheduled_backup_missing_extra_tags)
 }
 
 resource "datadog_monitor" "velero_backup_failure" {
@@ -43,7 +43,6 @@ EOQ
   }
 
   evaluation_delay = var.evaluation_delay
-  new_host_delay   = var.new_host_delay
   new_group_delay  = var.new_group_delay
 
   notify_no_data      = false
@@ -52,8 +51,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:caas", "provider:openmetrics", "resource:velero", "team:claranet", "created-by:terraform"], var.velero_backup_failure_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.velero_backup_failure_extra_tags)
 }
 
 resource "datadog_monitor" "velero_backup_partial_failure" {
@@ -72,7 +72,6 @@ EOQ
   }
 
   evaluation_delay = var.evaluation_delay
-  new_host_delay   = var.new_host_delay
   new_group_delay  = var.new_group_delay
 
   notify_no_data      = false
@@ -81,8 +80,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:caas", "provider:openmetrics", "resource:velero", "team:claranet", "created-by:terraform"], var.velero_backup_partial_failure_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.velero_backup_partial_failure_extra_tags)
 }
 
 resource "datadog_monitor" "velero_backup_deletion_failure" {
@@ -101,7 +101,6 @@ EOQ
   }
 
   evaluation_delay = var.evaluation_delay
-  new_host_delay   = var.new_host_delay
   new_group_delay  = var.new_group_delay
 
   notify_no_data      = false
@@ -110,8 +109,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:caas", "provider:openmetrics", "resource:velero", "team:claranet", "created-by:terraform"], var.velero_backup_deletion_failure_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.velero_backup_deletion_failure_extra_tags)
 }
 
 resource "datadog_monitor" "velero_volume_snapshot_failure" {
@@ -130,7 +130,6 @@ EOQ
   }
 
   evaluation_delay = var.evaluation_delay
-  new_host_delay   = var.new_host_delay
   new_group_delay  = var.new_group_delay
 
   notify_no_data      = false
@@ -139,7 +138,7 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:caas", "provider:openmetrics", "resource:velero", "team:claranet", "created-by:terraform"], var.velero_volume_snapshot_failure_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.velero_volume_snapshot_failure_extra_tags)
 }
-

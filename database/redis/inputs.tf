@@ -1,7 +1,7 @@
-# Global Terraform
-variable "environment" {
-  description = "Architecture environment"
-  type        = string
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:database", "provider:redisdb", "resource:redis"]
 }
 
 # Global DataDog
@@ -12,11 +12,6 @@ variable "message" {
 variable "evaluation_delay" {
   description = "Delay in seconds for the metric evaluation"
   default     = 15
-}
-
-variable "new_host_delay" {
-  description = "Delay in seconds for the metric evaluation"
-  default     = 300
 }
 
 variable "new_group_delay" {

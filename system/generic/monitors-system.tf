@@ -16,15 +16,15 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   notify_audit        = false
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:system", "provider:system-check", "resource:generic", "team:claranet", "created-by:terraform"], var.cpu_extra_tags)
+  tags = concat(local.common_tags, var.tags, ["provider:system-check"], var.cpu_extra_tags)
 }
 
 resource "datadog_monitor" "load" {
@@ -45,15 +45,15 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   notify_audit        = false
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:system", "provider:system-core", "resource:generic", "team:claranet", "created-by:terraform"], var.load_extra_tags)
+  tags = concat(local.common_tags, var.tags, ["provider:system-core"], var.load_extra_tags)
 }
 
 resource "datadog_monitor" "disk_space" {
@@ -74,15 +74,15 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   notify_audit        = false
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:system", "provider:disk", "resource:generic", "team:claranet", "created-by:terraform"], var.disk_space_extra_tags)
+  tags = concat(local.common_tags, var.tags, ["provider:disk"], var.disk_space_extra_tags)
 }
 
 resource "datadog_monitor" "disk_space_forecast" {
@@ -109,7 +109,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   timeout_h           = var.timeout_h
@@ -117,8 +116,9 @@ EOQ
   require_full_window = true
   notify_no_data      = false
   renotify_interval   = 0
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:system", "provider:disk", "resource:generic", "team:claranet", "created-by:terraform"], var.disk_space_forecast_extra_tags)
+  tags = concat(local.common_tags, var.tags, ["provider:disk"], var.disk_space_forecast_extra_tags)
 }
 
 resource "datadog_monitor" "disk_inodes" {
@@ -139,15 +139,15 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   notify_audit        = false
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:system", "provider:disk", "resource:generic", "team:claranet", "created-by:terraform"], var.disk_inodes_extra_tags)
+  tags = concat(local.common_tags, var.tags, ["provider:disk"], var.disk_inodes_extra_tags)
 }
 
 resource "datadog_monitor" "memory" {
@@ -169,7 +169,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -177,7 +176,7 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:system", "provider:system-check", "resource:generic", "team:claranet", "created-by:terraform"], var.memory_extra_tags)
+  tags = concat(local.common_tags, var.tags, ["provider:system-check"], var.memory_extra_tags)
 }
-

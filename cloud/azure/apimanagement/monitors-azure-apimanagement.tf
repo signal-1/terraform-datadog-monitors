@@ -13,7 +13,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = var.notify_no_data
   no_data_timeframe   = var.apimgt_status_no_data_timeframe
@@ -22,8 +21,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:apimanagement", "team:claranet", "created-by:terraform"], var.status_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.status_extra_tags)
 }
 
 resource "datadog_monitor" "apimgt_failed_requests" {
@@ -44,7 +44,6 @@ EOQ
     warning  = var.failed_requests_threshold_warning
   }
 
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   evaluation_delay    = var.evaluation_delay
   notify_no_data      = false
@@ -53,8 +52,9 @@ EOQ
   include_tags        = true
   require_full_window = false
   renotify_interval   = 0
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:apimanagement", "team:claranet", "created-by:terraform"], var.failed_requests_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.failed_requests_extra_tags)
 }
 
 resource "datadog_monitor" "apimgt_other_requests" {
@@ -75,7 +75,6 @@ EOQ
     warning  = var.other_requests_threshold_warning
   }
 
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   evaluation_delay    = var.evaluation_delay
   notify_no_data      = false
@@ -84,8 +83,9 @@ EOQ
   include_tags        = true
   require_full_window = false
   renotify_interval   = 0
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:apimanagement", "team:claranet", "created-by:terraform"], var.other_requests_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.other_requests_extra_tags)
 }
 
 resource "datadog_monitor" "apimgt_unauthorized_requests" {
@@ -106,7 +106,6 @@ EOQ
     warning  = var.unauthorized_requests_threshold_warning
   }
 
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   evaluation_delay    = var.evaluation_delay
   notify_no_data      = false
@@ -115,8 +114,9 @@ EOQ
   include_tags        = true
   require_full_window = false
   renotify_interval   = 0
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:apimanagement", "team:claranet", "created-by:terraform"], var.unauthorized_requests_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.unauthorized_requests_extra_tags)
 }
 
 resource "datadog_monitor" "apimgt_successful_requests" {
@@ -139,7 +139,6 @@ EOQ
     warning  = var.successful_requests_threshold_warning
   }
 
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   evaluation_delay    = var.evaluation_delay
   notify_no_data      = false
@@ -148,7 +147,7 @@ EOQ
   include_tags        = true
   require_full_window = false
   renotify_interval   = 0
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:apimanagement", "team:claranet", "created-by:terraform"], var.successful_requests_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.successful_requests_extra_tags)
 }
-

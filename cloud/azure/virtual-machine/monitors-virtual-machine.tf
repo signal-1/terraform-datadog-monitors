@@ -11,7 +11,6 @@ resource "datadog_monitor" "virtualmachine_status" {
 EOQ
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = var.notify_no_data
   no_data_timeframe   = var.virtualmachine_status_no_data_timeframe
@@ -20,8 +19,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:virtualmachine", "team:claranet", "created-by:terraform"], var.status_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.status_extra_tags)
 }
 
 resource "datadog_monitor" "virtualmachine_cpu_usage" {
@@ -42,7 +42,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -50,8 +49,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:virtualmachine", "team:claranet", "created-by:terraform"], var.cpu_usage_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.cpu_usage_extra_tags)
 }
 
 resource "datadog_monitor" "virtualmachine_credit_cpu_remaining_too_low" {
@@ -75,7 +75,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -83,8 +82,9 @@ EOQ
   timeout_h           = 1
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:virtualmachine", "team:claranet", "created-by:terraform"], var.cpu_remaining_rate_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.cpu_remaining_rate_extra_tags)
 }
 
 resource "datadog_monitor" "virtualmachine_ram_reserved" {
@@ -107,7 +107,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -115,8 +114,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:virtualmachine", "team:claranet", "created-by:terraform"], var.ram_reserved_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.ram_reserved_extra_tags)
 }
 
 resource "datadog_monitor" "virtualmachine_disk_space" {
@@ -137,7 +137,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -145,8 +144,9 @@ EOQ
   timeout_h           = 1
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:virtualmachine", "team:claranet", "created-by:terraform"], var.disk_space_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.disk_space_extra_tags)
 }
 
 resource "datadog_monitor" "virtualmachine_requests_failed" {
@@ -170,7 +170,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -178,6 +177,7 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:virtualmachine", "team:claranet", "created-by:terraform"], var.requests_failed_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.requests_failed_extra_tags)
 }

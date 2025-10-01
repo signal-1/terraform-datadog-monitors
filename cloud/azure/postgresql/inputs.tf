@@ -1,7 +1,7 @@
-# Global Terraform
-variable "environment" {
-  description = "Architecture environment"
-  type        = string
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:cloud", "provider:azure", "resource:postgresql"]
 }
 
 # Global DataDog
@@ -10,10 +10,6 @@ variable "evaluation_delay" {
   default     = 900
 }
 
-variable "new_host_delay" {
-  description = "Delay in seconds before monitor new resource"
-  default     = 300
-}
 
 variable "new_group_delay" {
   description = "Delay in seconds before monitor new resource"
@@ -178,13 +174,13 @@ variable "free_storage_threshold_critical" {
 }
 
 variable "io_consumption_enabled" {
-  description = "Flag to enable PostgreSQL status monitor (only working when `server_type` is `single`)"
+  description = "Flag to enable PostgreSQL IO consumption monitor"
   type        = string
   default     = "true"
 }
 
 variable "io_consumption_extra_tags" {
-  description = "Extra tags for PostgreSQL status monitor"
+  description = "Extra tags for PostgreSQL IO consumption monitor"
   type        = list(string)
   default     = []
 }

@@ -1,7 +1,7 @@
-# Global Terraform
-variable "environment" {
-  description = "Architecture Environment"
-  type        = string
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:system", "resource:generic"]
 }
 
 # Global DataDog
@@ -10,10 +10,6 @@ variable "evaluation_delay" {
   default     = 15
 }
 
-variable "new_host_delay" {
-  description = "Delay in seconds before monitor new resource"
-  default     = 300
-}
 
 variable "new_group_delay" {
   description = "Delay in seconds before monitor new resource"

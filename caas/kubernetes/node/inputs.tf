@@ -1,9 +1,10 @@
-# Datadog global variables
-
-variable "environment" {
-  description = "Architecture environment"
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:caas", "provider:kubernetes", "resource:kubernetes-node"]
 }
 
+# Global DataDog
 variable "filter_tags_use_defaults" {
   description = "Use default filter tags convention"
   default     = "true"
@@ -33,10 +34,6 @@ variable "evaluation_delay" {
   default     = 15
 }
 
-variable "new_host_delay" {
-  description = "Delay in seconds before monitor new resource"
-  default     = 300
-}
 
 variable "new_group_delay" {
   description = "Delay in seconds before monitor new resource"
@@ -90,30 +87,6 @@ variable "disk_pressure_threshold_warning" {
   default     = 3
 }
 
-variable "disk_out_enabled" {
-  description = "Flag to enable Out of disk monitor"
-  type        = string
-  default     = "true"
-}
-
-variable "disk_out_extra_tags" {
-  description = "Extra tags for Out of disk monitor"
-  type        = list(string)
-  default     = []
-}
-
-variable "disk_out_message" {
-  description = "Custom message for Out of disk monitor"
-  type        = string
-  default     = ""
-}
-
-variable "disk_out_threshold_warning" {
-  description = "Out of disk monitor (warning threshold)"
-  type        = string
-  default     = 3
-}
-
 variable "memory_pressure_enabled" {
   description = "Flag to enable Memory pressure monitor"
   type        = string
@@ -163,7 +136,7 @@ variable "ready_threshold_warning" {
 }
 
 variable "kubelet_ping_enabled" {
-  description = "Flag to enable Kubelet ping monitor"
+  description = "Flag to enable Kubelet ping monitor (not recommended on clusters with autoscaling)"
   type        = string
   default     = "true"
 }

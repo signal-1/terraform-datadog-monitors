@@ -12,7 +12,6 @@ resource "datadog_monitor" "appgateway_status" {
 EOQ
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = var.notify_no_data
   no_data_timeframe   = var.appgateway_status_no_data_timeframe
@@ -21,8 +20,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.status_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.status_extra_tags)
 }
 
 # Monitoring App Gateway total_requests
@@ -38,7 +38,6 @@ resource "datadog_monitor" "total_requests" {
 EOQ
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -46,8 +45,9 @@ EOQ
   timeout_h           = 1
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.total_requests_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.total_requests_extra_tags)
 }
 
 # Monitoring App Gateway backend_connect_time
@@ -68,7 +68,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -76,8 +75,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.appgateway_backend_connect_time_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.appgateway_backend_connect_time_extra_tags)
 }
 
 # Monitoring App Gateway failed_requests
@@ -100,7 +100,6 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -108,8 +107,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.appgateway_failed_requests_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.appgateway_failed_requests_extra_tags)
 }
 
 # Monitoring App Gateway unhealthy_host_ratio
@@ -132,7 +132,6 @@ EOQ
     warning  = var.appgateway_unhealthy_host_ratio_threshold_warning
   }
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
@@ -140,8 +139,9 @@ EOQ
   timeout_h           = var.timeout_h
   include_tags        = true
   require_full_window = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.appgateway_unhealthy_host_ratio_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.appgateway_unhealthy_host_ratio_extra_tags)
 }
 
 # Monitoring App Gateway response_status 4xx
@@ -158,22 +158,21 @@ resource "datadog_monitor" "appgateway_http_4xx_errors" {
       * 100),0) > ${var.appgateway_http_4xx_errors_threshold_critical}
 EOQ
 
-
   monitor_thresholds {
     warning  = var.appgateway_http_4xx_errors_threshold_warning
     critical = var.appgateway_http_4xx_errors_threshold_critical
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = false
   timeout_h           = 1
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.appgateway_http_4xx_errors_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.appgateway_http_4xx_errors_extra_tags)
 }
 
 # Monitoring App Gateway response_status 5xx
@@ -196,15 +195,15 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = false
   timeout_h           = 1
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.appgateway_http_5xx_errors_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.appgateway_http_5xx_errors_extra_tags)
 }
 
 # Monitoring App Gateway Backend response_status 4xx
@@ -221,22 +220,21 @@ resource "datadog_monitor" "appgateway_backend_http_4xx_errors" {
       * 100),0) > ${var.appgateway_backend_http_4xx_errors_threshold_critical}
 EOQ
 
-
   monitor_thresholds {
     warning  = var.appgateway_backend_http_4xx_errors_threshold_warning
     critical = var.appgateway_backend_http_4xx_errors_threshold_critical
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = false
   timeout_h           = 1
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.appgateway_backend_http_4xx_errors_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.appgateway_backend_http_4xx_errors_extra_tags)
 }
 
 # Monitoring App Gateway Backend response_status 5xx
@@ -259,13 +257,13 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = false
   renotify_interval   = 0
   require_full_window = false
   timeout_h           = 1
   include_tags        = true
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:cloud", "provider:azure", "resource:app-gateway", "team:claranet", "created-by:terraform"], var.appgateway_backend_http_5xx_errors_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.appgateway_backend_http_5xx_errors_extra_tags)
 }

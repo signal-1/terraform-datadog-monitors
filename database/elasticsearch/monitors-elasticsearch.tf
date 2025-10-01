@@ -3,7 +3,7 @@
 #
 resource "datadog_monitor" "not_responding" {
   count   = var.not_responding_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch does not respond"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch does not respond on {{server}}:{{port}}"
   message = coalesce(var.not_responding_message, var.message)
   type    = "service check"
 
@@ -17,7 +17,6 @@ EOQ
   }
 
   no_data_timeframe   = var.not_responding_no_data_timeframe
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_no_data      = var.notify_no_data
   notify_audit        = false
@@ -25,8 +24,9 @@ EOQ
   include_tags        = true
   require_full_window = true
   renotify_interval   = 0
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.not_responding_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.not_responding_extra_tags)
 }
 
 #
@@ -34,7 +34,7 @@ EOQ
 #
 resource "datadog_monitor" "cluster_status_not_green" {
   count   = var.cluster_status_not_green_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster status not green"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster status not green on {{cluster_name}}"
   message = coalesce(var.cluster_status_not_green_message, var.message)
   type    = "metric alert"
 
@@ -51,14 +51,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.cluster_status_not_green_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.cluster_status_not_green_extra_tags)
 }
 
 #
@@ -66,7 +66,7 @@ EOQ
 #
 resource "datadog_monitor" "cluster_initializing_shards" {
   count   = var.cluster_initializing_shards_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster is initializing shards"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster is initializing shards on {{cluster_name}}"
   message = coalesce(var.cluster_initializing_shards_message, var.message)
   type    = "metric alert"
 
@@ -82,14 +82,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.cluster_initializing_shards_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.cluster_initializing_shards_extra_tags)
 }
 
 #
@@ -97,7 +97,7 @@ EOQ
 #
 resource "datadog_monitor" "cluster_relocating_shards" {
   count   = var.cluster_relocating_shards_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster is relocating shards"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster is relocating shards on {{cluster_name}}"
   message = coalesce(var.cluster_relocating_shards_message, var.message)
   type    = "metric alert"
 
@@ -113,14 +113,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.cluster_relocating_shards_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.cluster_relocating_shards_extra_tags)
 }
 
 #
@@ -128,7 +128,7 @@ EOQ
 #
 resource "datadog_monitor" "cluster_unassigned_shards" {
   count   = var.cluster_unassigned_shards_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster has unassigned shards"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster has unassigned shards on {{cluster_name}}"
   message = coalesce(var.cluster_unassigned_shards_message, var.message)
   type    = "metric alert"
 
@@ -144,14 +144,45 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.cluster_unassigned_shards_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.cluster_unassigned_shards_extra_tags)
+}
+
+#
+# Cluster maximum shards
+#
+resource "datadog_monitor" "cluster_maximum_shards" {
+  count   = var.cluster_maximum_shards_enabled == "true" ? 1 : 0
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch Cluster has maximum shards open on {{cluster_name}}"
+  message = coalesce(var.cluster_maximum_shards_message, var.message)
+  type    = "metric alert"
+
+  query = <<EOQ
+  ${var.cluster_maximum_shards_time_aggregator}(${var.cluster_maximum_shards_timeframe}):
+    avg:elasticsearch.active_shards${module.filter-tags.query_alert} by {cluster_name} / (${var.cluster_maximum_shards_per_node} * avg:elasticsearch.number_of_nodes${module.filter-tags.query_alert} by {cluster_name}) * 100
+  > ${var.cluster_maximum_shards_threshold_critical}
+EOQ
+
+  monitor_thresholds {
+    warning  = var.cluster_maximum_shards_threshold_warning
+    critical = var.cluster_maximum_shards_threshold_critical
+  }
+
+  evaluation_delay    = var.evaluation_delay
+  new_group_delay     = var.new_group_delay
+  notify_audit        = false
+  include_tags        = true
+  require_full_window = true
+  notify_no_data      = false
+  priority            = var.priority
+
+  tags = concat(local.common_tags, var.tags, var.cluster_maximum_shards_extra_tags)
 }
 
 #
@@ -159,7 +190,7 @@ EOQ
 #
 resource "datadog_monitor" "node_free_space" {
   count   = var.node_free_space_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch free space < 10%"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] ElasticSearch free space < 10% on {{node_name}}"
   message = coalesce(var.node_free_space_message, var.message)
 
   type = "query alert"
@@ -179,14 +210,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.node_free_space_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.node_free_space_extra_tags)
 }
 
 #
@@ -194,7 +225,7 @@ EOQ
 #
 resource "datadog_monitor" "jvm_heap_memory_usage" {
   count   = var.jvm_heap_memory_usage_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch JVM HEAP memory usage {{#is_alert}}{{{comparator}}} {{threshold}}% ({{value}}%){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}% ({{value}}%){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch JVM HEAP memory usage {{#is_alert}}{{{comparator}}} {{threshold}}% ({{value}}%){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}% ({{value}}%){{/is_warning}} on {{node_name}}"
   message = coalesce(var.jvm_heap_memory_usage_message, var.message)
   type    = "query alert"
 
@@ -210,14 +241,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.jvm_heap_memory_usage_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.jvm_heap_memory_usage_extra_tags)
 }
 
 #
@@ -225,7 +256,7 @@ EOQ
 #
 resource "datadog_monitor" "jvm_memory_young_usage" {
   count   = var.jvm_memory_young_usage_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch JVM memory Young usage {{#is_alert}}{{{comparator}}} {{threshold}}% ({{value}}%){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}% ({{value}}%){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch JVM memory Young usage {{#is_alert}}{{{comparator}}} {{threshold}}% ({{value}}%){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}% ({{value}}%){{/is_warning}} on {{node_name}}"
   message = coalesce(var.jvm_memory_young_usage_message, var.message)
   type    = "query alert"
 
@@ -241,14 +272,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.jvm_memory_young_usage_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.jvm_memory_young_usage_extra_tags)
 }
 
 #
@@ -256,7 +287,7 @@ EOQ
 #
 resource "datadog_monitor" "jvm_memory_old_usage" {
   count   = var.jvm_memory_old_usage_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch JVM memory Old usage {{#is_alert}}{{{comparator}}} {{threshold}}% ({{value}}%){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}% ({{value}}%){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch JVM memory Old usage {{#is_alert}}{{{comparator}}} {{threshold}}% ({{value}}%){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}% ({{value}}%){{/is_warning}} on {{node_name}}"
   message = coalesce(var.jvm_memory_old_usage_message, var.message)
   type    = "query alert"
 
@@ -272,14 +303,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.jvm_memory_old_usage_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.jvm_memory_old_usage_extra_tags)
 }
 
 #
@@ -287,7 +318,7 @@ EOQ
 #
 resource "datadog_monitor" "jvm_gc_old_collection_latency" {
   count   = var.jvm_gc_old_collection_latency_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average Old-generation garbage collections latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average Old-generation garbage collections latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}} on {{node_name}}"
   message = coalesce(var.jvm_gc_old_collection_latency_message, var.message)
   type    = "query alert"
 
@@ -306,14 +337,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.jvm_gc_old_collection_latency_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.jvm_gc_old_collection_latency_extra_tags)
 }
 
 #
@@ -321,7 +352,7 @@ EOQ
 #
 resource "datadog_monitor" "jvm_gc_young_collection_latency" {
   count   = var.jvm_gc_young_collection_latency_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average Young-generation garbage collections latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average Young-generation garbage collections latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}} on {{node_name}}"
   message = coalesce(var.jvm_gc_young_collection_latency_message, var.message)
   type    = "query alert"
 
@@ -340,14 +371,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.jvm_gc_young_collection_latency_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.jvm_gc_young_collection_latency_extra_tags)
 }
 
 #
@@ -355,7 +386,7 @@ EOQ
 #
 resource "datadog_monitor" "indexing_latency" {
   count   = var.indexing_latency_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average indexing latency by document {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average indexing latency by document {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}} on {{node_name}}"
   message = coalesce(var.indexing_latency_message, var.message)
   type    = "query alert"
 
@@ -375,14 +406,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.indexing_latency_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.indexing_latency_extra_tags)
 }
 
 #
@@ -390,7 +421,7 @@ EOQ
 #
 resource "datadog_monitor" "flush_latency" {
   count   = var.flush_latency_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average index flushing to disk latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average index flushing to disk latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}} on {{node_name}}"
   message = coalesce(var.flush_latency_message, var.message)
   type    = "query alert"
 
@@ -410,14 +441,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.flush_latency_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.flush_latency_extra_tags)
 }
 
 #
@@ -425,7 +456,7 @@ EOQ
 #
 resource "datadog_monitor" "http_connections_anomaly" {
   count   = var.http_connections_anomaly_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch number of current open HTTP connections anomaly detected"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch number of current open HTTP connections anomaly detected on {{node_name}}"
   message = coalesce(var.http_connections_anomaly_message, var.message)
   type    = "query alert"
 
@@ -454,14 +485,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.http_connections_anomaly_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.http_connections_anomaly_extra_tags)
 }
 
 #
@@ -469,7 +500,7 @@ EOQ
 #
 resource "datadog_monitor" "search_query_latency" {
   count   = var.search_query_latency_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average search query latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average search query latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}} on {{node_name}}"
   message = coalesce(var.search_query_latency_message, var.message)
   type    = "query alert"
 
@@ -489,14 +520,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.search_query_latency_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.search_query_latency_extra_tags)
 }
 
 #
@@ -504,7 +535,7 @@ EOQ
 #
 resource "datadog_monitor" "fetch_latency" {
   count   = var.fetch_latency_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average search fetch latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}}"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch average search fetch latency {{#is_alert}}{{{comparator}}} {{threshold}}ms ({{value}}ms){{/is_alert}}{{#is_warning}}{{{comparator}}} {{warn_threshold}}ms ({{value}}ms){{/is_warning}} on {{node_name}}"
   message = coalesce(var.fetch_latency_message, var.message)
   type    = "query alert"
 
@@ -524,14 +555,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.fetch_latency_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.fetch_latency_extra_tags)
 }
 
 #
@@ -539,7 +570,7 @@ EOQ
 #
 resource "datadog_monitor" "search_query_change" {
   count   = var.search_query_change_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of currently active queries"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of currently active queries on {{cluster_name}}"
   message = coalesce(var.search_query_change_message, var.message)
   type    = "query alert"
 
@@ -555,14 +586,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.search_query_change_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.search_query_change_extra_tags)
 }
 
 #
@@ -570,7 +601,7 @@ EOQ
 #
 resource "datadog_monitor" "fetch_change" {
   count   = var.fetch_change_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of search fetches currently running"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of search fetches currently running on {{cluster_name}}"
   message = coalesce(var.fetch_change_message, var.message)
   type    = "query alert"
 
@@ -586,14 +617,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.fetch_change_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.fetch_change_extra_tags)
 }
 
 #
@@ -601,7 +632,7 @@ EOQ
 #
 resource "datadog_monitor" "field_data_evictions_change" {
   count   = var.field_data_evictions_change_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the total number of evictions from the fielddata cache"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the total number of evictions from the fielddata cache on {{node_name}}"
   message = coalesce(var.field_data_evictions_change_message, var.message)
   type    = "query alert"
 
@@ -618,14 +649,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.field_data_evictions_change_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.field_data_evictions_change_extra_tags)
 }
 
 #
@@ -633,7 +664,7 @@ EOQ
 #
 resource "datadog_monitor" "query_cache_evictions_change" {
   count   = var.query_cache_evictions_change_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of query cache evictions"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of query cache evictions on {{node_name}}"
   message = coalesce(var.query_cache_evictions_change_message, var.message)
   type    = "query alert"
 
@@ -650,14 +681,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.query_cache_evictions_change_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.query_cache_evictions_change_extra_tags)
 }
 
 #
@@ -665,7 +696,7 @@ EOQ
 #
 resource "datadog_monitor" "request_cache_evictions_change" {
   count   = var.request_cache_evictions_change_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of request cache evictions"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the number of request cache evictions on {{node_name}}"
   message = coalesce(var.request_cache_evictions_change_message, var.message)
   type    = "query alert"
 
@@ -682,14 +713,14 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.request_cache_evictions_change_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.request_cache_evictions_change_extra_tags)
 }
 
 #
@@ -697,7 +728,7 @@ EOQ
 #
 resource "datadog_monitor" "task_time_in_queue_change" {
   count   = var.task_time_in_queue_change_enabled == "true" ? 1 : 0
-  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the average time spent by tasks in the queue"
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch change alert on the average time spent by tasks in the queue on {{cluster_name}}"
   message = coalesce(var.task_time_in_queue_change_message, var.message)
   type    = "query alert"
 
@@ -713,13 +744,74 @@ EOQ
   }
 
   evaluation_delay    = var.evaluation_delay
-  new_host_delay      = var.new_host_delay
   new_group_delay     = var.new_group_delay
   notify_audit        = false
   include_tags        = true
   require_full_window = true
   notify_no_data      = false
+  priority            = var.priority
 
-  tags = concat(["env:${var.environment}", "type:database", "provider:elasticsearch", "resource:elasticsearch", "team:claranet", "created-by:terraform"], var.task_time_in_queue_change_extra_tags)
+  tags = concat(local.common_tags, var.tags, var.task_time_in_queue_change_extra_tags)
 }
 
+#
+# SLM - Snapshots Failed
+#
+
+resource "datadog_monitor" "slm_snapshots_failed" {
+  count   = var.slm_snapshots_failed_enabled == "true" ? 1 : 0
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch {{policy}} snapshot failed on {{cluster_name}}"
+  message = "This monitor will be triggered on each failed snapshot according to the timeframe configured, and must be resolved manually.\n${coalesce(var.slm_snapshots_failed_message, var.message)}"
+  type    = "query alert"
+
+  query = <<EOQ
+  change(${var.slm_snapshots_failed_time_aggregator}(${var.slm_snapshots_failed_timeframe}), ${var.slm_snapshots_failed_timeshift}):
+    avg:elasticsearch.slm.snapshots_failed${module.filter-tags.query_alert} by {cluster_name,repository,policy}
+  > ${var.slm_snapshots_failed_threshold_critical}
+EOQ
+
+  monitor_thresholds {
+    critical = var.slm_snapshots_failed_threshold_critical
+  }
+
+  evaluation_delay    = var.evaluation_delay
+  new_group_delay     = var.new_group_delay
+  notify_audit        = false
+  include_tags        = true
+  require_full_window = true
+  notify_no_data      = false
+  priority            = var.priority
+
+  tags = concat(local.common_tags, var.tags, var.slm_snapshots_failed_extra_tags)
+}
+
+#
+# SLM - Snapshot deletion failure
+#
+
+resource "datadog_monitor" "slm_snapshot_deletion_failures" {
+  count   = var.slm_snapshot_deletion_failures_enabled == "true" ? 1 : 0
+  name    = "${var.prefix_slug == "" ? "" : "[${var.prefix_slug}]"}[${var.environment}] Elasticsearch {{policy}} snapshot deletion failure on {{cluster_name}}"
+  message = "This monitor will be triggered on each failed snapshot according to the timeframe configured, and must be resolved manually.\n${coalesce(var.slm_snapshot_deletion_failures_message, var.message)}"
+  type    = "query alert"
+
+  query = <<EOQ
+  change(${var.slm_snapshot_deletion_failures_time_aggregator}(${var.slm_snapshot_deletion_failures_timeframe}), ${var.slm_snapshot_deletion_failures_timeshift}):
+    avg:elasticsearch.slm.snapshot_deletion_failures${module.filter-tags.query_alert} by {cluster_name,repository,policy}
+  > ${var.slm_snapshot_deletion_failures_threshold_critical}
+EOQ
+
+  monitor_thresholds {
+    critical = var.slm_snapshot_deletion_failures_threshold_critical
+  }
+
+  evaluation_delay    = var.evaluation_delay
+  new_group_delay     = var.new_group_delay
+  notify_audit        = false
+  include_tags        = true
+  require_full_window = true
+  notify_no_data      = false
+  priority            = var.priority
+
+  tags = concat(local.common_tags, var.tags, var.slm_snapshot_deletion_failures_extra_tags)
+}

@@ -1,11 +1,10 @@
-#
-# Datadog global variables
-#
-variable "environment" {
-  description = "Architecture environment"
-  type        = string
+# Global variables
+variable "tags" {
+  type    = list(string)
+  default = ["type:database", "provider:solr", "resource:solr"]
 }
 
+# Global DataDog
 variable "filter_tags_use_defaults" {
   description = "Use default filter tags convention"
   default     = "true"
@@ -28,11 +27,6 @@ variable "message" {
 variable "evaluation_delay" {
   description = "Delay in seconds for the metric evaluation"
   default     = 15
-}
-
-variable "new_host_delay" {
-  description = "Delay in seconds before begin to monitor new host"
-  default     = 300
 }
 
 variable "new_group_delay" {
